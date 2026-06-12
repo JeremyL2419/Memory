@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trace · Storyteller (Interactive)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap');
+
+  :root{
+    --green:#739072;--green-deep:#566b55;
+    --banana:#fae199;--banana-deep:#f3d06b;
+    --cloud:#f0eee9;--cloud-card:#faf9f5;
+    --teal:#1f6f6b;--teal-deep:#14524f;
+    --lava:#c0492f;--cocoa:#4a3b30;
+    --paper:var(--cloud);--paper-deep:#e7e3d8;
+    --ink:var(--cocoa);--ink-soft:#6b5e50;--ink-faint:#9d9384;
+    --accent:var(--lava);--accent-deep:#9c3826;
+    --sage:var(--teal);--line:#ddd6c4;--gold:var(--banana-deep);
+    --shadow:rgba(70,80,65,0.18);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:
+      radial-gradient(circle at 20% 15%, rgba(250,225,153,.30) 0%, transparent 55%),
+      radial-gradient(circle at 85% 80%, rgba(115,144,114,.20) 0%, transparent 50%),
+      #f0eee9;
+    font-family:'Noto Sans SC',sans-serif;color:var(--ink);min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;padding:40px 16px 60px;gap:14px;
+  }
+  .intro{max-width:760px;text-align:center;margin-bottom:6px;}
+  .intro h1{font-family:'Noto Serif SC',serif;font-weight:600;font-size:1.5rem;letter-spacing:.06em;}
+  .intro h1 .en{color:var(--accent);font-style:italic;letter-spacing:.12em;}
+  .intro p{margin-top:8px;color:var(--ink-soft);font-size:.92rem;line-height:1.7;}
+
+  /* 手机外壳 */
+  .phone{
+    width:340px;height:720px;background:var(--paper);border-radius:44px;padding:14px;
+    box-shadow:0 2px 4px rgba(0,0,0,.08),0 24px 60px var(--shadow),inset 0 0 0 2px rgba(255,255,255,.4);
+    position:relative;
+  }
+  .phone::before{content:"";position:absolute;top:26px;left:50%;transform:translateX(-50%);
+    width:120px;height:7px;border-radius:7px;background:rgba(58,49,40,.18);z-index:30;}
+  .device-shell{
+    width:100%;height:100%;border-radius:32px;background:var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(120,90,55,.025) 0 1px, transparent 1px 4px),
+      radial-gradient(circle at 30% 20%, rgba(255,250,240,.6) 0%, transparent 40%);
+    overflow:hidden;position:relative;display:flex;flex-direction:column;
+  }
+
+  /* 顶栏 */
+  .statusbar{padding:30px 24px 0;display:flex;justify-content:space-between;align-items:center;
+    font-size:.72rem;color:var(--ink-faint);font-weight:500;letter-spacing:.05em;}
+  .brand{display:flex;align-items:center;gap:7px;font-family:'Noto Serif SC',serif;
+    font-size:.84rem;color:var(--ink-soft);letter-spacing:.1em;}
+  .brand .seal{width:20px;height:20px;border-radius:5px;background:var(--accent);color:#faf9f5;
+    font-size:.62rem;display:flex;align-items:center;justify-content:center;
+    font-family:'Noto Serif SC',serif;box-shadow:0 2px 5px rgba(150,67,31,.4);}
+
+  /* 内容区 */
+  .content{flex:1;padding:16px 26px 0;display:flex;flex-direction:column;overflow-y:auto;}
+  .content::-webkit-scrollbar{display:none;}
+  .content{scrollbar-width:none;}
+
+  .date-row{display:flex;align-items:baseline;gap:10px;margin-top:8px;}
+  .date-row .big{font-family:'Noto Serif SC',serif;font-size:2.4rem;font-weight:600;line-height:1;}
+  .date-row .sub{color:var(--ink-faint);font-size:.84rem;line-height:1.4;}
+  .greeting{margin-top:16px;font-family:'Noto Serif SC',serif;font-size:1.12rem;color:var(--ink-soft);letter-spacing:.03em;line-height:1.5;}
+  .greeting b{color:var(--accent);font-weight:600;}
+
+  .qcard{margin-top:18px;background:#faf9f5;border-radius:16px;padding:16px 18px;
+    box-shadow:0 5px 14px rgba(120,90,55,.10);border:1px solid var(--line);position:relative;}
+  .qcard::before{content:"";position:absolute;left:20px;top:-1px;right:20px;height:3px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.5;}
+  .qcard .tag{display:inline-flex;align-items:center;gap:6px;font-size:.7rem;color:var(--accent);
+    letter-spacing:.12em;font-weight:700;margin-bottom:10px;}
+  .qcard .tag .ico{width:15px;height:15px;border:1.5px solid var(--accent);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:.58rem;}
+  .qcard .question{font-family:'Noto Serif SC',serif;font-size:1.24rem;line-height:1.5;font-weight:500;letter-spacing:.01em;}
+  .qcard.compact .question{font-size:1.14rem;line-height:1.45;}
+
+  /* 进度（point 7：更直白） */
+  .progress{margin-top:18px;display:flex;flex-direction:column;gap:8px;}
+  .progress .ptxt{font-size:.84rem;color:var(--ink-soft);}
+  .progress .ptxt b{color:var(--accent);font-weight:700;font-family:'Noto Serif SC',serif;}
+  .seg-row{display:flex;gap:7px;}
+  .seg{flex:1;height:10px;border-radius:6px;background:var(--line);display:flex;align-items:center;justify-content:center;}
+  .seg.done{background:var(--sage);}
+  .seg.cur{background:var(--accent);box-shadow:0 0 0 3px rgba(192,73,47,.18);}
+  .seg .ck{color:#faf9f5;font-size:.6rem;line-height:1;}
+
+  .spacer{flex:1;min-height:14px;}
+
+  /* 录音区（双入口保留） */
+  .record-zone{padding:6px 0 6px;display:flex;flex-direction:column;align-items:center;gap:14px;}
+  .hint{font-size:.92rem;color:var(--ink-soft);letter-spacing:.04em;text-align:center;}
+  .capture-row{display:flex;gap:24px;align-items:flex-start;justify-content:center;}
+  .capture-btn{display:flex;flex-direction:column;align-items:center;gap:10px;width:104px;cursor:pointer;
+    transition:transform .12s;-webkit-tap-highlight-color:transparent;}
+  .capture-btn:active{transform:scale(.94);}
+  .capture-btn .circle{width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;}
+  .capture-btn.audio .circle{background:radial-gradient(circle at 35% 30%, #d4604a, var(--accent-deep));
+    box-shadow:0 8px 22px rgba(150,67,31,.42), inset 0 2px 6px rgba(255,255,255,.3);}
+  .capture-btn.audio .circle::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid rgba(181,88,47,.32);}
+  .capture-btn.video .circle{background:#faf9f5;border:2.5px solid var(--green);box-shadow:0 8px 20px rgba(115,144,114,.30);}
+  .capture-btn .label{font-family:'Noto Serif SC',serif;font-size:1rem;letter-spacing:.06em;}
+  .capture-btn.audio .label{color:var(--accent-deep);font-weight:600;}
+  .capture-btn.video .label{color:var(--green-deep);font-weight:600;}
+  .ico-mic{width:36px;height:44px;}.ico-mic svg{width:100%;height:100%;display:block;}
+  .ico-cam{width:46px;height:40px;}.ico-cam svg{width:100%;height:100%;display:block;}
+
+  /* 底部导航（point 4：真实图标） */
+  .tabbar{display:flex;border-top:1px solid var(--line);background:rgba(244,236,224,.7);padding:12px 0 26px;flex-shrink:0;}
+  .tab{flex:1;text-align:center;font-size:.74rem;color:var(--ink-faint);
+    display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;}
+  .tab svg{width:23px;height:23px;}
+  .tab.active{color:var(--accent);font-weight:700;}
+
+  /* 录制中 */
+  .rec-top{padding:30px 26px 0;display:flex;justify-content:space-between;align-items:center;}
+  .rec-cancel{font-size:.86rem;color:var(--ink-faint);border:1px solid var(--line);border-radius:20px;
+    padding:7px 16px;cursor:pointer;display:flex;align-items:center;gap:5px;-webkit-tap-highlight-color:transparent;}
+  .rec-cancel:active{background:rgba(0,0,0,.04);}
+  .rec-live{display:flex;align-items:center;gap:8px;font-size:.84rem;font-weight:700;letter-spacing:.08em;}
+  .rec-live.listening{color:var(--accent);}
+  .rec-live.paused{color:var(--ink-faint);}
+  .rec-live .blink{width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(181,88,47,.2);animation:blink 1.4s ease-in-out infinite;}
+  .rec-live.paused .blink{background:var(--ink-faint);box-shadow:0 0 0 4px rgba(157,147,132,.18);animation:none;}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+  .rec-body{flex:1;display:flex;flex-direction:column;align-items:center;padding:0 30px;text-align:center;}
+  .rec-q{margin-top:26px;font-family:'Noto Serif SC',serif;font-size:1.18rem;color:var(--ink-soft);line-height:1.6;}
+  .rec-timer{margin-top:22px;font-family:'Noto Serif SC',serif;font-size:3.4rem;font-weight:600;letter-spacing:.04em;font-variant-numeric:tabular-nums;}
+  .rec-status{margin-top:6px;font-size:.82rem;color:var(--ink-faint);min-height:18px;}
+
+  .wave{margin-top:30px;display:flex;align-items:center;justify-content:center;gap:5px;height:90px;}
+  .wave span{width:5px;border-radius:5px;background:var(--accent);height:70px;transform:scaleY(.4);
+    animation:waveA 1s ease-in-out infinite;transform-origin:center;}
+  @keyframes waveA{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+  .wave.paused span{animation-play-state:paused;background:var(--ink-faint);opacity:.5;}
+
+  .rec-action{padding:0 30px 36px;display:flex;flex-direction:column;align-items:center;gap:16px;}
+  .rec-hint{font-size:.92rem;color:var(--ink-soft);}
+  .rec-controls{display:flex;align-items:center;gap:30px;}
+  .ctrl{display:flex;flex-direction:column;align-items:center;gap:9px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .ctrl:active{transform:scale(.94);}
+  .ctrl .clabel{font-size:.84rem;color:var(--ink-soft);font-weight:600;}
+  /* 暂停/继续（point 3） */
+  .pause-btn{width:76px;height:76px;border-radius:50%;background:#faf9f5;border:2.5px solid var(--green);
+    box-shadow:0 6px 16px rgba(115,144,114,.28);display:flex;align-items:center;justify-content:center;gap:6px;}
+  .pause-btn .bar{width:7px;height:28px;border-radius:3px;background:var(--green-deep);}
+  .pause-btn .tri{width:0;height:0;border-left:24px solid var(--green-deep);border-top:15px solid transparent;border-bottom:15px solid transparent;margin-left:5px;}
+  /* 结束 */
+  .stop-btn{width:96px;height:96px;border-radius:50%;background:#faf9f5;border:3px solid var(--accent);
+    box-shadow:0 8px 22px rgba(150,67,31,.25);display:flex;align-items:center;justify-content:center;}
+  .stop-btn .sq{width:34px;height:34px;border-radius:9px;background:var(--accent);}
+
+  /* 录后确认 / 回听（point 2） */
+  .review-body{flex:1;padding:24px 26px 0;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none;}
+  .review-body::-webkit-scrollbar{display:none;}
+  .saved-badge{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:10px;}
+  .saved-badge .ring{width:74px;height:74px;border-radius:50%;background:rgba(31,111,107,.12);
+    display:flex;align-items:center;justify-content:center;}
+  .saved-badge .ring svg{width:38px;height:38px;}
+  .saved-badge h2{font-family:'Noto Serif SC',serif;font-size:1.4rem;font-weight:600;}
+  .saved-badge p{font-size:.86rem;color:var(--ink-faint);text-align:center;line-height:1.5;}
+
+  .player{margin-top:24px;background:#faf9f5;border:1px solid var(--line);border-radius:16px;padding:16px 18px;
+    box-shadow:0 4px 14px rgba(120,90,55,.10);}
+  .player .pq{font-family:'Noto Serif SC',serif;font-size:.92rem;color:var(--ink-soft);line-height:1.5;margin-bottom:14px;}
+  .player .prow{display:flex;align-items:center;gap:14px;}
+  .play-btn{width:52px;height:52px;border-radius:50%;background:var(--accent);flex-shrink:0;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(150,67,31,.3);-webkit-tap-highlight-color:transparent;}
+  .play-btn:active{transform:scale(.94);}
+  .play-btn .ptri{width:0;height:0;border-left:18px solid #faf9f5;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:4px;}
+  .play-btn .ppause{display:flex;gap:5px;}.play-btn .ppause i{width:5px;height:20px;border-radius:2px;background:#faf9f5;}
+  .play-track{flex:1;}
+  .play-bar{height:7px;border-radius:5px;background:var(--paper-deep);overflow:hidden;}
+  .play-fill{height:100%;width:0;background:var(--accent);border-radius:5px;}
+  .play-fill.playing{transition:width linear;}
+  .play-time{display:flex;justify-content:space-between;font-size:.7rem;color:var(--ink-faint);margin-top:6px;font-variant-numeric:tabular-nums;}
+
+  /* 可见性快捷选择 */
+  .vis{margin-top:20px;}
+  .vis .vlabel{font-size:.84rem;color:var(--ink-soft);margin-bottom:10px;}
+  .vis-row{display:flex;gap:8px;}
+  .vis-opt{flex:1;border:1.8px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center;cursor:pointer;
+    transition:.12s;background:#faf9f5;-webkit-tap-highlight-color:transparent;}
+  .vis-opt:active{transform:scale(.97);}
+  .vis-opt.on{border-color:var(--sage);background:rgba(31,111,107,.07);}
+  .vis-opt .vi{width:26px;height:26px;margin:0 auto 6px;color:var(--ink-faint);}
+  .vis-opt.on .vi{color:var(--sage);}
+  .vis-opt .vt{font-size:.8rem;color:var(--ink-soft);font-weight:600;}
+  .vis-opt.on .vt{color:var(--teal-deep);}
+
+  .review-actions{margin-top:auto;padding:22px 0 28px;display:flex;flex-direction:column;gap:11px;}
+  .btn{border:none;border-radius:14px;padding:15px;font-size:1rem;font-family:'Noto Serif SC',serif;font-weight:600;
+    cursor:pointer;transition:.12s;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;}
+  .btn:active{transform:scale(.98);}
+  .btn-p{background:var(--accent);color:#faf9f5;box-shadow:0 5px 14px rgba(150,67,31,.3);}
+  .btn-redo{background:transparent;color:var(--green-deep);border:1.8px solid var(--green);
+    display:flex;align-items:center;justify-content:center;gap:8px;}
+  .btn-redo svg{width:18px;height:18px;}
+
+  /* 全部完成 */
+  .done-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 34px;text-align:center;gap:16px;}
+  .done-body .seal-lg{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#86a085,var(--green-deep));
+    color:#faf9f5;display:flex;align-items:center;justify-content:center;font-family:'Noto Serif SC',serif;font-size:2.6rem;
+    box-shadow:0 12px 30px rgba(86,107,85,.4);}
+  .done-body h2{font-family:'Noto Serif SC',serif;font-size:1.5rem;font-weight:600;}
+  .done-body p{font-size:.92rem;color:var(--ink-soft);line-height:1.7;}
+  .done-body .cnt{font-family:'Noto Serif SC',serif;color:var(--accent);font-weight:700;}
+  .done-body .btn{width:100%;margin-top:8px;}
+
+  /* 取消二次确认（point 6） */
+  .confirm-mask{position:absolute;inset:0;background:rgba(58,49,40,.42);z-index:60;
+    display:flex;align-items:center;justify-content:center;padding:30px;animation:fade .2s;}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .confirm-box{background:#faf9f5;border-radius:20px;padding:26px 22px 20px;width:100%;text-align:center;
+    box-shadow:0 18px 44px rgba(58,49,40,.3);animation:pop .25s cubic-bezier(.2,.8,.2,1);}
+  @keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+  .confirm-box h3{font-family:'Noto Serif SC',serif;font-size:1.22rem;margin-bottom:8px;}
+  .confirm-box p{font-size:.88rem;color:var(--ink-soft);line-height:1.55;margin-bottom:22px;}
+  .confirm-box .cbtns{display:flex;flex-direction:column;gap:10px;}
+  .confirm-box .keep{background:var(--green);color:#faf9f5;border:0;border-radius:13px;padding:14px;
+    font-size:.98rem;font-family:'Noto Serif SC',serif;font-weight:600;cursor:pointer;}
+  .confirm-box .discard{background:transparent;color:var(--accent);border:0;padding:8px;
+    font-size:.9rem;font-family:'Noto Sans SC';font-weight:600;cursor:pointer;}
+
+  /* 语言切换 */
+  .lang-toggle{position:fixed;top:22px;right:22px;z-index:100;display:flex;background:var(--paper);
+    border:1px solid var(--line);border-radius:22px;padding:4px;box-shadow:0 4px 14px var(--shadow);
+    font-family:'Noto Serif SC',serif;user-select:none;}
+  .lang-toggle button{border:none;background:transparent;cursor:pointer;padding:6px 16px;border-radius:18px;
+    font-size:.86rem;color:var(--ink-faint);font-family:inherit;letter-spacing:.04em;transition:.2s;}
+  .lang-toggle button.active{background:var(--accent);color:#faf9f5;box-shadow:0 2px 6px rgba(150,67,31,.35);}
+
+  .footnote{max-width:600px;text-align:center;color:var(--ink-faint);font-size:.8rem;line-height:1.7;margin-top:14px;}
+  .footnote b{color:var(--ink-soft);}
+</style>
+</head>
+<body>
+
+  <div class="lang-toggle">
+    <button data-lang="en" class="active">EN</button>
+    <button data-lang="zh">中文</button>
+  </div>
+
+  <div class="intro">
+    <h1 id="introH1">Trace <span class="en">追忆</span> · Storyteller</h1>
+    <p id="introP">Interactive prototype — tap through the full telling flow</p>
+  </div>
+
+  <div class="phone"><div class="device-shell" id="shell"></div></div>
+
+  <p class="footnote" id="foot"></p>
+
+<script>
+// ===== 状态 =====
+let L='en';
+let view='today';        // today | recording | review | done
+let qIndex=0;            // 当前问题
+let mode='audio';        // audio | video
+let isPaused=false;
+let seconds=0;
+let timerId=null;
+let visibility='family'; // family | self | kin
+let playing=false;
+let confirmCancel=false;
+
+const t=(en,zh)=>L==='zh'?zh:en;
+const $=id=>document.getElementById(id);
+
+// ===== 问题数据（3 个，含 1 个照片题） =====
+const QS=[
+  {type:'text',
+   q:{en:"Do you remember the first time you left your hometown — where did you go?",zh:"您还记得年轻时，第一次离开家乡是去哪里吗？"},
+   from:{en:"Your daughter Faye would love to hear this one",zh:"这个问题，是女儿小芳想听的"},
+   recq:{en:"The first time you<br>left home — where to?",zh:"第一次离开家乡，<br>是去哪里？"}},
+  {type:'photo',
+   q:{en:"Where was this wedding photo taken?",zh:"当时这张结婚照，是在哪里拍的？"},
+   from:{en:"Also curious: how was the weather that day?",zh:"还想听：那天天气怎么样？"},
+   cap:{en:"— Uploaded by daughter Faye · 1968 —",zh:"— 女儿小芳 上传 · 1968 年 —"},
+   recq:{en:"The wedding photo —<br>where was it taken?",zh:"那张结婚照，<br>是在哪里拍的？"}},
+  {type:'text',
+   q:{en:"What was your first job, and what stayed with you most?",zh:"您的第一份工作是做什么的？最难忘的是什么？"},
+   from:{en:"Your grandson Kai is curious about this",zh:"这个问题，是孙子小凯想听的"},
+   recq:{en:"Your first job —<br>what do you remember?",zh:"第一份工作，<br>最记得的是什么？"}}
+];
+
+// ===== 图标 =====
+const IC={
+  today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="6.3" y2="6.3"/><line x1="17.7" y1="17.7" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="6.3" y2="17.7"/><line x1="17.7" y1="6.3" x2="19.1" y2="4.9"/></svg>',
+  stories:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+  family:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.3"/><path d="M16 14.5a5 5 0 0 1 5 5"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  redo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v6h6"/><path d="M3.5 8a9 9 0 1 1-1 5"/></svg>',
+  family2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="2.6"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2"/><path d="M16 14a4.5 4.5 0 0 1 4.5 4.5"/></svg>',
+  self:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg>',
+  kin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
+};
+const MIC='<div class="ico-mic"><svg viewBox="0 0 36 44" fill="none"><rect x="11" y="3" width="14" height="24" rx="7" fill="#faf9f5"/><path d="M6 19 a12 12 0 0 0 24 0" stroke="#faf9f5" stroke-width="3" fill="none" stroke-linecap="round"/><line x1="18" y1="31" x2="18" y2="38" stroke="#faf9f5" stroke-width="3" stroke-linecap="round"/><line x1="11" y1="40" x2="25" y2="40" stroke="#faf9f5" stroke-width="3" stroke-linecap="round"/></svg></div>';
+const CAM='<div class="ico-cam"><svg viewBox="0 0 46 40" fill="none"><rect x="3" y="10" width="28" height="20" rx="5" fill="#739072"/><path d="M33 16 L43 11 V29 L33 24 Z" fill="#739072"/><circle cx="12" cy="20" r="4" fill="#faf9f5"/></svg></div>';
+
+function fmt(s){const m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x;}
+
+// ===== 录音双入口（保留：第一条不动） =====
+function captureRow(){
+  return `<div class="record-zone">
+    <div class="hint">${t('How would you like to share? Just tap to begin','想用哪种方式讲？点一下就开始')}</div>
+    <div class="capture-row">
+      <div class="capture-btn audio" onclick="startRec('audio')"><div class="circle">${MIC}</div><span class="label">${t('Voice','语音讲述')}</span></div>
+      <div class="capture-btn video" onclick="startRec('video')"><div class="circle">${CAM}</div><span class="label">${t('Video','视频讲述')}</span></div>
+    </div>
+  </div>`;
+}
+
+function progressBlock(){
+  const segs=QS.map((_,i)=>{
+    if(i<qIndex) return `<div class="seg done"><span class="ck">✓</span></div>`;
+    if(i===qIndex) return `<div class="seg cur"></div>`;
+    return `<div class="seg"></div>`;
+  }).join('');
+  const left=QS.length-qIndex-1;
+  const txt = left>0
+    ? t(`This is story <b>${qIndex+1}</b> — <b>${left}</b> more to go`,`这是第 <b>${qIndex+1}</b> 个，还有 <b>${left}</b> 个想听`)
+    : t(`This is the last story for today`,`这是今天最后一个故事`);
+  return `<div class="progress"><div class="ptxt">${txt}</div><div class="seg-row">${segs}</div></div>`;
+}
+
+function tabbar(){
+  return `<div class="tabbar">
+    <div class="tab active">${IC.today}<span>${t('Today','今天')}</span></div>
+    <div class="tab" onclick="alert('${t('Prototype: My Stories list','原型：我的故事回听列表')}')">${IC.stories}<span>${t('My Stories','我的故事')}</span></div>
+    <div class="tab" onclick="alert('${t('Prototype: Family','原型：家人')}')">${IC.family}<span>${t('Family','家人')}</span></div>
+  </div>`;
+}
+
+function statusbar(time){
+  return `<div class="statusbar"><span>${time}</span><div class="brand"><span class="seal">T</span>Trace</div><span>● ● ●</span></div>`;
+}
+
+// ===== 屏：今日问题 =====
+function viewToday(){
+  const Q=QS[qIndex];
+  let card;
+  if(Q.type==='photo'){
+    card=`<div style="margin-top:6px;background:#fffefb;padding:10px 10px 0;border-radius:6px;box-shadow:0 8px 22px rgba(120,90,55,.18);position:relative;">
+        <div style="width:100%;height:148px;border-radius:3px;position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(circle at 50% 38%, rgba(255,255,255,.35), transparent 42%),linear-gradient(160deg,#d8c4a4,#b89e7c 45%,#8f7456);">
+          <div style="position:absolute;width:26px;height:26px;border-radius:50%;background:rgba(75,58,40,.55);left:35%;bottom:84px;"></div>
+          <div style="position:absolute;bottom:0;background:rgba(75,58,40,.55);border-radius:40% 40% 0 0;width:46px;height:88px;left:34%;"></div>
+          <div style="position:absolute;width:28px;height:28px;border-radius:50%;background:rgba(75,58,40,.55);left:49.5%;bottom:94px;"></div>
+          <div style="position:absolute;width:42px;height:50px;left:46%;bottom:48px;background:linear-gradient(transparent,rgba(255,255,255,.22));border-radius:50% 50% 0 0;"></div>
+          <div style="position:absolute;bottom:0;background:rgba(75,58,40,.55);border-radius:40% 40% 0 0;width:50px;height:98px;left:48%;"></div>
+          <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(120,90,55,.05) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;"></div>
+        </div>
+        <div style="padding:7px 4px 9px;font-family:'Noto Serif SC',serif;font-size:.82rem;color:var(--ink-faint);text-align:center;font-style:italic;">${t(Q.cap.en,Q.cap.zh)}</div>
+      </div>
+      <div class="qcard compact" style="margin-top:10px"><span class="tag"><span class="ico">?</span>${t('A PHOTO TO REMEMBER','看图回忆')}</span>
+        <div class="question">${t(Q.q.en,Q.q.zh)}</div></div>`;
+  }else{
+    card=`<div class="qcard"><span class="tag"><span class="ico">?</span>${t("TODAY'S MEMORY",'今日的回忆')}</span>
+        <div class="question">${t(Q.q.en,Q.q.zh)}</div></div>`;
+  }
+  $('shell').innerHTML=statusbar('9:24')+
+    `<div class="content"><div class="spacer"></div>${card}${progressBlock()}<div class="spacer"></div>${captureRow()}</div>`+
+    tabbar();
+}
+
+// ===== 屏：录制中（暂停/继续 + 取消二次确认） =====
+function viewRecording(){
+  const Q=QS[qIndex];
+  const live = isPaused
+    ? `<div class="rec-live paused"><span class="blink"></span>${t('Paused','已暂停')}</div>`
+    : `<div class="rec-live listening"><span class="blink"></span>${mode==='video'?t('Recording','正在录像'):t('Listening','正在聆听')}</div>`;
+  const pauseInner = isPaused
+    ? `<div class="tri"></div>` : `<div class="bar"></div><div class="bar"></div>`;
+  const confirm = confirmCancel ? `
+    <div class="confirm-mask" onclick="if(event.target===this)dismissCancel()">
+      <div class="confirm-box">
+        <h3>${t('Discard this recording?','要放弃这段录音吗？')}</h3>
+        <p>${t("You've been telling this story for "+fmt(seconds)+". It can't be brought back once discarded.",'这段您已经讲了 '+fmt(seconds)+'。放弃后就找不回来了。')}</p>
+        <div class="cbtns">
+          <button class="keep" onclick="dismissCancel()">${t('Keep recording','继续讲述')}</button>
+          <button class="discard" onclick="doCancel()">${t('Discard','放弃这段')}</button>
+        </div>
+      </div>
+    </div>` : '';
+  $('shell').innerHTML=`
+    <div class="rec-top">
+      <div class="rec-cancel" onclick="askCancel()">✕ ${t('Cancel','取消')}</div>
+      ${live}
+    </div>
+    <div class="rec-body">
+      <div class="rec-q">"${t(Q.recq.en,Q.recq.zh)}"</div>
+      <div class="rec-timer" id="recTimer">${fmt(seconds)}</div>
+      <div class="rec-status">${isPaused?t('Tap continue when you’re ready','准备好了就点继续'):t('Take your time — I’m listening','慢慢说，我在听')}</div>
+      <div class="wave ${isPaused?'paused':''}" id="wave"></div>
+    </div>
+    <div class="rec-action">
+      <div class="rec-hint">${isPaused?t('Continue, or tap the square to finish','可以继续，或点方块结束'):t('Pause anytime · tap the square when done','随时可暂停 · 讲完点方块')}</div>
+      <div class="rec-controls">
+        <div class="ctrl" onclick="togglePause()">
+          <div class="pause-btn">${pauseInner}</div>
+          <span class="clabel">${isPaused?t('Continue','继续'):t('Pause','暂停')}</span>
+        </div>
+        <div class="ctrl" onclick="stopRec()">
+          <div class="stop-btn"><div class="sq"></div></div>
+          <span class="clabel">${t('Finish','讲完了')}</span>
+        </div>
+      </div>
+    </div>${confirm}`;
+  buildWave();
+}
+
+function buildWave(){
+  const w=$('wave');if(!w)return;
+  for(let i=0;i<19;i++){
+    const s=document.createElement('span');
+    s.style.animationDelay=(-(Math.random()*1)).toFixed(2)+'s';
+    s.style.animationDuration=(0.7+Math.random()*0.7).toFixed(2)+'s';
+    w.appendChild(s);
+  }
+}
+
+// ===== 屏：录后确认 / 回听 =====
+function viewReview(){
+  const Q=QS[qIndex];
+  const visOpts=[
+    {k:'family',ic:IC.family2,t:t('Family','家人')},
+    {k:'self',ic:IC.self,t:t('Only me','仅自己')},
+    {k:'kin',ic:IC.kin,t:t('Relatives','亲友')}
+  ];
+  const isLast=qIndex>=QS.length-1;
+  $('shell').innerHTML=`
+    <div class="review-body">
+      <div class="saved-badge">
+        <div class="ring">${IC.check}</div>
+        <h2>${t('Got it, saved.','收到了，存好了。')}</h2>
+        <p>${t('A '+fmt(seconds)+' '+(mode==='video'?'video':'voice')+' story. You can listen back, or record it again.','一段 '+fmt(seconds)+' 的'+(mode==='video'?'视频':'语音')+'。可以回听，也可以重讲一次。')}</p>
+      </div>
+      <div class="player">
+        <div class="pq">"${t(Q.q.en,Q.q.zh)}"</div>
+        <div class="prow">
+          <div class="play-btn" id="playBtn" onclick="togglePlay()"><div class="ptri"></div></div>
+          <div class="play-track">
+            <div class="play-bar"><div class="play-fill" id="playFill"></div></div>
+            <div class="play-time"><span id="playCur">00:00</span><span>${fmt(seconds)}</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="vis">
+        <div class="vlabel">${t('Who should be able to hear this?','这段，想让谁听到？')}</div>
+        <div class="vis-row">
+          ${visOpts.map(o=>`<div class="vis-opt ${visibility===o.k?'on':''}" onclick="setVis('${o.k}')"><div class="vi">${o.ic}</div><div class="vt">${o.t}</div></div>`).join('')}
+        </div>
+      </div>
+      <div class="review-actions">
+        <button class="btn btn-redo" onclick="redo()">${IC.redo}${t('Record again','重新讲一次')}</button>
+        <button class="btn btn-p" onclick="nextQ()">${isLast?t('Finish for today','今天就到这里'):t('Next story','下一个故事')}</button>
+      </div>
+    </div>`;
+}
+
+// ===== 屏：全部完成 =====
+function viewDone(){
+  $('shell').innerHTML=statusbar('9:42')+
+    `<div class="done-body">
+      <div class="seal-lg">忆</div>
+      <h2>${t("Today's stories are told.",'今天的故事都讲完了。')}</h2>
+      <p>${t('You shared <span class="cnt">'+QS.length+'</span> memories today. Faye and Kai will be so glad to hear them.','您今天讲了 <span class="cnt">'+QS.length+'</span> 段回忆。小芳和小凯收到一定很高兴。')}</p>
+      <button class="btn btn-p" onclick="restart()">${t('Back to start','回到开始')}</button>
+      <button class="btn btn-redo" onclick="alert('${t('Prototype: My Stories playback','原型：我的故事回听')}')">${t('Listen to my stories','回听我的故事')}</button>
+    </div>`+tabbar();
+}
+
+// ===== 交互逻辑 =====
+function startRec(m){
+  mode=m;view='recording';isPaused=false;seconds=0;confirmCancel=false;
+  render();
+  timerId=setInterval(()=>{
+    if(!isPaused&&!confirmCancel){seconds++;const el=$('recTimer');if(el)el.textContent=fmt(seconds);}
+  },1000);
+}
+function togglePause(){isPaused=!isPaused;render();}
+function askCancel(){confirmCancel=true;render();}
+function dismissCancel(){confirmCancel=false;render();}
+function doCancel(){clearInterval(timerId);confirmCancel=false;view='today';render();}
+function stopRec(){clearInterval(timerId);if(seconds<1)seconds=Math.floor(8+Math.random()*40);playing=false;view='review';render();}
+function setVis(k){visibility=k;render();}
+function redo(){startRec(mode);}
+function nextQ(){
+  if(qIndex>=QS.length-1){view='done';render();}
+  else{qIndex++;visibility='family';view='today';render();$('shell').parentElement.scrollIntoView({behavior:'smooth',block:'start'});}
+}
+function restart(){qIndex=0;visibility='family';view='today';render();}
+
+let playTimer=null;
+function togglePlay(){
+  const btn=$('playBtn'),fill=$('playFill'),cur=$('playCur');
+  if(!btn)return;
+  playing=!playing;
+  if(playing){
+    btn.innerHTML='<div class="ppause"><i></i><i></i></div>';
+    fill.classList.add('playing');
+    fill.style.transitionDuration=seconds+'s';
+    requestAnimationFrame(()=>{fill.style.width='100%';});
+    let c=0;
+    playTimer=setInterval(()=>{c++;if(c>=seconds){c=seconds;clearInterval(playTimer);resetPlay();}if($('playCur'))$('playCur').textContent=fmt(c);},1000);
+  }else{
+    resetPlay();
+  }
+}
+function resetPlay(){
+  playing=false;clearInterval(playTimer);
+  const btn=$('playBtn'),fill=$('playFill'),cur=$('playCur');
+  if(btn)btn.innerHTML='<div class="ptri"></div>';
+  if(fill){const w=fill.style.width;fill.classList.remove('playing');fill.style.width=w;requestAnimationFrame(()=>{fill.style.width='0';});}
+}
+
+function render(){
+  if(view==='today')viewToday();
+  else if(view==='recording')viewRecording();
+  else if(view==='review')viewReview();
+  else if(view==='done')viewDone();
+  // intro + footnote
+  $('introP').textContent=t('Interactive prototype — tap through the full telling flow','可交互原型 — 点击走完完整的讲述流程');
+  $('foot').innerHTML=t(
+    '<b>Interactive:</b> tap Voice/Video to start · pause & resume · Cancel asks to confirm · finish to review, listen back, set who can hear, and re-record. Photo question, real tab icons, straight photo and clearer progress all applied.',
+    '<b>可交互：</b>点语音/视频开始 · 可暂停继续 · 取消有二次确认 · 讲完进入回听确认页，可设置可见范围、可重录。已落地：照片题、真实底部图标、端正照片、更直白的进度。'
+  );
+}
+
+// 语言切换
+document.querySelectorAll('.lang-toggle button').forEach(b=>b.onclick=()=>{
+  L=b.dataset.lang;
+  document.querySelectorAll('.lang-toggle button').forEach(x=>x.classList.toggle('active',x.dataset.lang===L));
+  document.documentElement.lang=L;
+  $('introH1').innerHTML = L==='zh' ? '追忆 <span class="en">Trace</span> · 长辈端' : 'Trace <span class="en">追忆</span> · Storyteller';
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trace · Family Workspace</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
+:root{
+  --green:#739072;--green-deep:#566b55;--green-soft:#8fa68e;--banana:#fae199;--banana-deep:#f3d06b;
+  --cloud:#f0eee9;--cloud-card:#faf9f5;--teal:#1f6f6b;--teal-deep:#14524f;
+  --lava:#c0492f;--lava-deep:#9c3826;--cocoa:#4a3b30;
+  --ink:#4a3b30;--ink-soft:#6b5e50;--ink-faint:#9d9384;--line:#ddd6c4;
+  --shadow:rgba(70,80,65,.16);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:radial-gradient(circle at 10% 8%,rgba(250,225,153,.3),transparent 46%),radial-gradient(circle at 90% 90%,rgba(115,144,114,.2),transparent 44%),var(--cloud);font-family:'Noto Sans SC',sans-serif;color:var(--ink);min-height:100vh;}
+.lang-toggle{position:fixed;top:16px;right:16px;z-index:200;display:flex;background:var(--cloud-card);border:1px solid var(--line);border-radius:20px;padding:3px;box-shadow:0 3px 10px var(--shadow);user-select:none;}
+.lang-toggle button{border:none;background:0;cursor:pointer;padding:5px 13px;border-radius:17px;font-size:.8rem;color:var(--ink-faint);font-family:'Noto Serif SC';transition:.2s;}
+.lang-toggle button.active{background:var(--green);color:var(--cloud-card);}
+.shell{max-width:1140px;margin:20px auto;background:var(--cloud);border-radius:16px;box-shadow:0 2px 4px rgba(0,0,0,.04),0 18px 50px var(--shadow);overflow:hidden;border:1px solid rgba(255,255,255,.45);display:flex;min-height:92vh;}
+/* 侧栏 */
+.sb{width:210px;flex-shrink:0;background:#e7e3d8;border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:4px;}
+.sb-logo{display:flex;align-items:center;gap:8px;padding:0 6px 16px;margin-bottom:6px;border-bottom:1px solid var(--line);}
+.sb-logo .seal{width:30px;height:30px;border-radius:7px;background:var(--green);color:var(--cloud-card);display:flex;align-items:center;justify-content:center;font-family:'Noto Serif SC';font-size:.95rem;box-shadow:0 2px 6px rgba(115,144,114,.35);}
+.sb-logo .nm{font-family:'Noto Serif SC';font-size:1.05rem;color:var(--ink);letter-spacing:.05em;}
+.sb-logo .nm small{display:block;font-size:.55rem;color:var(--ink-faint);letter-spacing:.12em;font-family:'Noto Sans SC';}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;color:var(--ink-soft);font-size:.86rem;cursor:pointer;transition:.12s;}
+.ni:hover{background:rgba(115,144,114,.1);}
+.ni.on{background:var(--green);color:var(--cloud-card);font-weight:600;box-shadow:0 2px 7px rgba(115,144,114,.28);}
+.ni svg{width:17px;height:17px;flex-shrink:0;}
+.sb-sep{height:1px;background:var(--line);margin:6px 4px;}
+.sb-card{margin-top:auto;background:var(--cloud-card);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;align-items:center;gap:9px;}
+.sb-card .av{width:34px;height:34px;border-radius:50%;background:var(--green);color:var(--cloud-card);display:flex;align-items:center;justify-content:center;font-family:'Noto Serif SC';font-size:.85rem;flex-shrink:0;}
+.sb-card .meta{font-size:.75rem;line-height:1.3;}.sb-card .meta b{display:block;color:var(--ink);font-size:.82rem;}.sb-card .meta span{color:var(--ink-faint);}
+/* 主区 */
+.mn{flex:1;padding:24px 28px;overflow-y:auto;max-height:92vh;}
+.mn-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+.mn-head h2{font-family:'Noto Serif SC';font-size:1.5rem;font-weight:600;letter-spacing:.03em;}
+.mn-head .sub{color:var(--ink-faint);font-size:.82rem;margin-top:3px;max-width:500px;line-height:1.5;}
+.btn{border:none;border-radius:10px;padding:10px 18px;font-size:.84rem;font-family:'Noto Sans SC';font-weight:600;cursor:pointer;transition:.12s;letter-spacing:.02em;}
+.btn-p{background:var(--lava);color:var(--cloud-card);box-shadow:0 4px 12px rgba(192,73,47,.28);}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(192,73,47,.35);}
+.btn-s{background:0;color:var(--green-deep);border:1.5px solid var(--green-deep);}
+.btn-g{background:0;border:0;color:var(--ink-faint);font-size:.82rem;padding:8px 10px;}
+/* 卡片系统 */
+.card{background:var(--cloud-card);border:1px solid var(--line);border-radius:13px;padding:18px 20px;}
+.card h3{font-family:'Noto Serif SC';font-size:1.05rem;color:var(--ink);margin-bottom:3px;letter-spacing:.03em;}
+.card .csub{font-size:.76rem;color:var(--ink-faint);margin-bottom:14px;}
+/* Dashboard */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+.st{padding:18px;border-radius:13px;background:var(--cloud-card);border:1px solid var(--line);position:relative;overflow:hidden;}
+.st .sl{font-size:.76rem;color:var(--ink-faint);letter-spacing:.04em;}
+.st .sn{font-family:'Noto Serif SC';font-size:2.1rem;font-weight:600;color:var(--ink);margin-top:4px;line-height:1;}
+.st .sn small{font-size:.9rem;color:var(--ink-faint);font-weight:400;}
+.st .sf{font-size:.72rem;color:var(--green-deep);margin-top:6px;}
+.st.acc{background:linear-gradient(150deg,#1F6F6B,#267a75);border-color:transparent;box-shadow:0 4px 16px rgba(31,111,107,.25);}.st.acc .sl,.st.acc .sf{color:rgba(255,255,250,.8);}.st.acc .sn{color:#fff;}
+.st .ring{position:absolute;right:-16px;top:-16px;width:80px;height:80px;border-radius:50%;border:9px solid rgba(255,255,255,.16);}
+.dgrid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;}
+.act-item{display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line);}
+.act-item:last-child{border-bottom:0;}
+.act-item .dot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex-shrink:0;}.dot.r{background:var(--lava);}.dot.g{background:var(--green);}.dot.t{background:var(--teal);}
+.act-item .at{font-size:.86rem;color:var(--ink);}.act-item .at b{color:var(--ink);font-weight:600;}
+.act-item .ad{font-size:.72rem;color:var(--ink-faint);margin-top:2px;}
+.act-item .tag{display:inline-flex;align-items:center;gap:4px;font-size:.66rem;font-weight:600;letter-spacing:.03em;padding:3px 8px;border-radius:5px;margin-top:4px;}
+.act-item .tag.voice{background:rgba(192,73,47,.08);color:var(--lava);}
+.act-item .tag.video{background:rgba(31,111,107,.08);color:var(--teal);}
+.act-item .tag.photo{background:rgba(115,144,114,.1);color:var(--green-deep);}
+.act-item .tag.ai{background:rgba(250,225,153,.3);color:var(--cocoa);}
+.act-item .tag svg{width:11px;height:11px;}
+/* 故事卡片 */
+.story-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+.scard{background:var(--cloud-card);border:1px solid var(--line);border-radius:13px;padding:16px;cursor:pointer;transition:.12s;}
+.scard:hover{border-color:var(--green);box-shadow:0 4px 14px var(--shadow);}
+.scard .sc-tag{font-size:.64rem;font-weight:600;letter-spacing:.06em;padding:3px 9px;border-radius:5px;display:inline-block;margin-bottom:10px;}
+.scard .sc-tag.era{background:rgba(192,73,47,.08);color:var(--lava);}
+.scard .sc-tag.theme{background:rgba(115,144,114,.1);color:var(--green-deep);}
+.scard .sc-title{font-family:'Noto Serif SC';font-size:.95rem;font-weight:500;line-height:1.35;margin-bottom:8px;}
+.scard .sc-quote{font-size:.78rem;color:var(--ink-soft);line-height:1.55;font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.scard .sc-meta{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:.68rem;color:var(--ink-faint);}
+.scard .sc-meta svg{width:12px;height:12px;color:var(--green-soft);}
+.sec-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.sec-h h3{font-family:'Noto Serif SC';font-size:1.05rem;letter-spacing:.03em;}
+.sec-h .more{font-size:.78rem;color:var(--green-deep);background:0;border:0;cursor:pointer;font-family:'Noto Sans SC';font-weight:500;}
+.mp-bar{height:8px;background:var(--cloud);border-radius:8px;overflow:hidden;margin-top:6px;}.mp-fill{height:100%;background:linear-gradient(90deg,var(--banana),var(--green));border-radius:8px;}
+.ch{display:flex;align-items:center;gap:9px;font-size:.82rem;color:var(--ink-soft);margin-top:8px;}
+.ch .ck{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--green);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.6rem;}
+.ch.done .ck{background:var(--green);border-color:var(--green);color:var(--cloud-card);}.ch.done{color:var(--ink);}
+/* 问题创建 */
+.empty-st{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:420px;text-align:center;}
+.empty-st .eico{width:80px;height:80px;border-radius:50%;background:rgba(115,144,114,.1);display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
+.empty-st .eico svg{width:36px;height:36px;color:var(--green-soft);}
+.empty-st h2{font-family:'Noto Serif SC';font-size:1.25rem;margin-bottom:6px;}
+.empty-st p{color:var(--ink-faint);font-size:.86rem;max-width:340px;line-height:1.6;margin-bottom:22px;}
+.overlay{position:fixed;inset:0;background:rgba(74,59,48,.35);z-index:100;display:flex;align-items:center;justify-content:center;animation:fi .2s;}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.modal{background:var(--cloud-card);border-radius:18px;padding:28px 26px;max-width:480px;width:90%;box-shadow:0 22px 55px rgba(70,80,65,.25);animation:su .3s cubic-bezier(.2,.8,.2,1);}
+@keyframes su{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.modal h2{font-family:'Noto Serif SC';font-size:1.2rem;text-align:center;margin-bottom:4px;}
+.modal .msub{color:var(--ink-faint);font-size:.8rem;text-align:center;margin-bottom:20px;}
+.oc{border:2px solid var(--line);border-radius:13px;padding:16px;cursor:pointer;transition:.12s;margin-bottom:12px;display:flex;gap:14px;align-items:flex-start;}
+.oc:hover{border-color:var(--green);background:rgba(115,144,114,.04);}
+.oc .oico{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.oc .oico.ph{background:rgba(250,225,153,.4);color:var(--cocoa);}.oc .oico.tx{background:rgba(115,144,114,.15);color:var(--green-deep);}
+.oc .oico svg{width:22px;height:22px;}
+.oc h3{font-family:'Noto Serif SC';font-size:1rem;color:var(--ink);margin-bottom:3px;}
+.oc p{font-size:.76rem;color:var(--ink-faint);line-height:1.4;}
+.back-b{display:inline-flex;align-items:center;gap:5px;background:0;border:0;color:var(--green-deep);font-size:.82rem;cursor:pointer;padding:0;margin-bottom:14px;font-family:'Noto Sans SC';font-weight:500;}
+.back-b svg{width:15px;height:15px;}
+.upload-z{border:2.5px dashed var(--line);border-radius:14px;padding:40px 20px;text-align:center;cursor:pointer;transition:.2s;background:rgba(250,249,245,.5);}
+.upload-z:hover{border-color:var(--green);}.upload-z.has{border-style:solid;border-color:var(--green);background:rgba(115,144,114,.05);}
+.upload-z svg{width:36px;height:36px;color:var(--green-soft);margin-bottom:10px;}
+.upload-z h3{font-family:'Noto Serif SC';font-size:.95rem;margin-bottom:4px;}
+.upload-z p{font-size:.74rem;color:var(--ink-faint);}
+.upload-z .fn{font-size:.86rem;color:var(--green-deep);font-weight:600;margin-top:6px;}
+.q-input{width:100%;margin-top:16px;border:1.5px solid var(--line);border-radius:11px;padding:14px;font-size:.95rem;font-family:'Noto Serif SC';line-height:1.6;color:var(--ink);resize:vertical;min-height:90px;background:var(--cloud-card);}
+.q-input:focus{outline:0;border-color:var(--green);}
+.sa{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;}
+.cats{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px;}
+.cat-b{padding:7px 16px;border-radius:18px;border:0;cursor:pointer;font-size:.82rem;font-family:'Noto Sans SC';font-weight:500;transition:.12s;background:rgba(0,0,0,.04);color:var(--ink-soft);}
+.cat-b.on{background:var(--green);color:var(--cloud-card);}
+.ql{display:flex;flex-direction:column;gap:9px;}
+.qo{border:1.5px solid var(--line);border-radius:11px;padding:12px 14px;cursor:pointer;transition:.12s;display:flex;align-items:center;gap:12px;}
+.qo:hover{border-color:var(--green);background:rgba(115,144,114,.04);}
+.qo.sel{border-color:var(--green);background:rgba(115,144,114,.07);}
+.qo .rd{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.12s;}
+.qo.sel .rd{border-color:var(--green);background:var(--green);}
+.qo.sel .rd::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--cloud-card);}
+.qo .qt{font-size:.88rem;color:var(--ink);line-height:1.4;font-family:'Noto Serif SC';}
+.succ{background:linear-gradient(150deg,var(--green),var(--teal));border-radius:16px;padding:24px;color:var(--cloud-card);text-align:center;margin-bottom:20px;}
+.succ .chk{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;}.succ .chk svg{width:26px;height:26px;color:#fff;}
+.succ h2{font-family:'Noto Serif SC';font-size:1.2rem;margin-bottom:4px;}
+.succ p{font-size:.8rem;opacity:.85;line-height:1.4;}
+.link-box{background:var(--cloud-card);border:1.5px solid var(--line);border-radius:11px;padding:14px;display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.link-box .lt{flex:1;font-size:.8rem;color:var(--ink-soft);font-family:monospace;background:rgba(0,0,0,.03);padding:7px 11px;border-radius:7px;word-break:break-all;}
+.link-box .cp{background:var(--green);color:var(--cloud-card);border:0;border-radius:8px;padding:9px 14px;font-size:.8rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:.12s;}
+.link-box .cp:hover{background:var(--green-deep);}
+.link-box .cp.ok{background:var(--teal);}
+.sched{background:var(--cloud-card);border:1.5px solid var(--line);border-radius:13px;padding:18px;}
+.sched h3{font-family:'Noto Serif SC';font-size:1rem;margin-bottom:3px;}
+.sched .ssub{font-size:.74rem;color:var(--ink-faint);margin-bottom:14px;}
+.sched-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;}
+.field{display:flex;flex-direction:column;gap:4px;}
+.field label{font-size:.72rem;color:var(--ink-faint);font-weight:600;letter-spacing:.04em;}
+.field input{border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;font-size:.84rem;color:var(--ink);font-family:'Noto Sans SC';background:var(--cloud-card);min-width:140px;}
+.field input:focus{outline:0;border-color:var(--green);}
+.sched-ok{margin-top:12px;display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--teal-deep);background:rgba(31,111,107,.1);padding:9px 12px;border-radius:8px;}
+.preview-c{background:var(--cloud-card);border:1.5px solid var(--line);border-radius:13px;padding:16px 18px;margin-top:16px;}
+.preview-c h3{font-family:'Noto Serif SC';font-size:.9rem;margin-bottom:10px;}
+.preview-mini{background:rgba(115,144,114,.06);border-radius:9px;padding:14px;font-family:'Noto Serif SC';font-size:.95rem;color:var(--ink);line-height:1.45;}
+/* 时间线 */
+.tl{position:relative;padding-left:6px;}
+.tl-era{font-family:'Noto Serif SC';font-size:1.1rem;color:var(--lava-deep);margin:6px 0 14px;letter-spacing:.04em;display:flex;align-items:center;gap:10px;}
+.tl-era::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--lava);box-shadow:0 0 0 3px rgba(192,73,47,.16);}
+.tl-era:not(:first-child){margin-top:26px;}
+.tl-track{border-left:2px solid var(--line);margin-left:3px;padding-left:22px;display:flex;flex-direction:column;gap:12px;}
+.tl-card{background:var(--cloud-card);border:1px solid var(--line);border-radius:11px;padding:14px 16px;position:relative;cursor:pointer;transition:.12s;}
+.tl-card:hover{border-color:var(--green);background:rgba(115,144,114,.03);}
+.tl-card::before{content:"";position:absolute;left:-29px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--cloud-card);border:2.5px solid var(--green);}
+.tl-card .tlh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;}
+.tl-card .tlt{font-family:'Noto Serif SC';font-size:1rem;color:var(--ink);font-weight:500;}
+.tl-card .tld{font-size:.72rem;color:var(--ink-faint);}
+.tl-card .tlx{font-size:.82rem;color:var(--ink-soft);line-height:1.55;}
+.tl-card .tlf{display:flex;gap:12px;margin-top:9px;font-size:.7rem;color:var(--ink-faint);}
+/* 传记 */
+.bio-g{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.bio-p{background:var(--cloud-card);border:1px solid var(--line);border-radius:13px;overflow:hidden;}
+.bio-tb{padding:9px 14px;background:#e7e3d8;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;font-size:.74rem;color:var(--ink-faint);}
+.bio-tb .pill{padding:2px 9px;border-radius:5px;background:var(--cloud-card);border:1px solid var(--line);cursor:pointer;}
+.bio-tb .pill.on{background:var(--green);color:var(--cloud-card);border-color:var(--green);font-weight:600;}
+.bio-bd{padding:18px 20px;}
+.bio-src{font-size:.78rem;color:var(--ink-faint);line-height:1.6;font-style:italic;border-left:3px solid var(--line);padding-left:12px;margin-bottom:14px;}
+.bio-tag{font-size:.66rem;letter-spacing:.1em;font-weight:700;margin-bottom:6px;font-style:normal;}
+.bio-tag.src{color:var(--green-deep);}.bio-tag.ai{color:var(--lava-deep);}
+.bio-edit{width:100%;font-family:'Noto Serif SC';font-size:.95rem;line-height:1.85;color:var(--ink);background:0;border:0;resize:none;}
+.book{background:#fffefb;border:1px solid var(--line);border-radius:5px;padding:26px 28px;box-shadow:inset 0 0 28px rgba(120,90,55,.05);min-height:300px;position:relative;}
+.book .cno{font-family:'Noto Serif SC';font-size:.74rem;letter-spacing:.18em;color:var(--lava);text-align:center;margin-bottom:4px;}
+.book .ctt{font-family:'Noto Serif SC';font-size:1.35rem;color:var(--ink);text-align:center;margin-bottom:6px;font-weight:600;}
+.book .corn{text-align:center;color:var(--banana-deep);margin-bottom:16px;letter-spacing:.3em;}
+.book p{font-family:'Noto Serif SC';font-size:.92rem;line-height:1.9;color:var(--ink);text-indent:2em;margin-bottom:12px;}
+.book .pg{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-family:'Noto Serif SC';font-size:.74rem;color:var(--ink-faint);}
+.lock-n{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:.74rem;color:var(--teal-deep);background:rgba(31,111,107,.1);padding:9px 12px;border-radius:8px;}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(18px);background:var(--green-deep);color:var(--cloud-card);padding:10px 20px;border-radius:26px;font-size:.84rem;box-shadow:0 6px 20px rgba(86,107,85,.35);opacity:0;pointer-events:none;transition:.3s;z-index:200;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="lang-toggle"><button data-lang="en" class="active">EN</button><button data-lang="zh">中文</button></div>
+<div class="shell">
+  <aside class="sb" id="sidebar"></aside>
+  <div class="mn" id="main"></div>
+</div>
+<div id="portal"></div>
+<div class="toast" id="toast"></div>
+<script>
+// ========== 全局状态 ==========
+let L='en', page='dashboard';
+// 问题创建流程
+let pStep=0, pMode=null, selCat='childhood', selQ=null, customQ='', fileName=null, photoQ='', schedD='', schedP='', isSched=false, isCopy=false;
+const t=o=>o[L], $=id=>document.getElementById(id);
+
+// ========== 数据 ==========
+const CATS=[
+  {id:'childhood',label:{en:'Childhood',zh:'童年'},qs:[
+    {en:'What was the house you grew up in like?',zh:'你小时候住的房子是什么样的？'},{en:'Do you remember your first day of school?',zh:'你还记得上学第一天吗？'},
+    {en:'What was the happiest thing about holidays?',zh:'过节最开心的事是什么？'},{en:'What games did you play as a child?',zh:'小时候最喜欢玩什么？'},
+    {en:'What was your neighborhood like?',zh:'你长大的社区是什么样的？'},{en:'Did you have a favorite toy?',zh:'有没有最喜欢的玩具？'},
+    {en:'What is your earliest memory?',zh:'你最早的记忆是什么？'},{en:'Is there a smell from childhood you still remember?',zh:'有没有一种童年的气味至今仍记得？'},
+    {en:'Who did you spend the most time with?',zh:'小时候和谁在一起最多？'},{en:'What was dinner time like?',zh:'你们家吃饭时是什么氛围？'},
+    {en:'Did you have a secret hiding spot?',zh:'有没有秘密的藏身之处？'},{en:'What scared you most as a child?',zh:'小时候最怕什么？'},
+  ]},
+  {id:'school',label:{en:'School',zh:'学业'},qs:[
+    {en:'Who was your favorite teacher?',zh:'你最喜欢的老师是谁？'},{en:'What subject were you best at?',zh:'你最擅长什么科目？'},
+    {en:'Did anything unforgettable happen at school?',zh:'上学时有没有难忘的事？'},{en:'What did you want to be when you grew up?',zh:'小时候想长大做什么？'},
+    {en:'Did you ever get in trouble at school?',zh:'有没有在学校惹过麻烦？'},{en:'What was graduation day like?',zh:'毕业那天是什么样的？'},
+    {en:'Was there a book that changed your worldview?',zh:'有没有一本书改变了你的世界观？'},{en:'What was the hardest exam you faced?',zh:'遇到过最难的考试是什么？'},
+    {en:'Who was your first crush?',zh:'你第一个心动的人是谁？'},{en:'Did you ever skip class?',zh:'有没有逃过课？'},
+  ]},
+  {id:'love',label:{en:'Love',zh:'爱情'},qs:[
+    {en:'How did you first meet your partner?',zh:'你和另一半怎么认识的？'},{en:'What was your first date like?',zh:'第一次约会是什么样的？'},
+    {en:'What was your wedding day like?',zh:'结婚那天最记得什么？'},{en:'What made you realize this was the right person?',zh:'是什么让你确定这是对的人？'},
+    {en:'What is the most romantic thing you have done for each other?',zh:'你们做过最浪漫的事是什么？'},{en:'How did the proposal happen?',zh:'求婚是怎么发生的？'},
+    {en:'What is the funniest misunderstanding you have had?',zh:'你们之间最好笑的误会是什么？'},{en:'Is there a song that reminds you of your partner?',zh:'有没有一首歌让你想起另一半？'},
+    {en:'What is the best relationship advice you received?',zh:'你收到过最好的感情建议是什么？'},{en:'What was the biggest challenge you faced as a couple?',zh:'你们遇到过最大的困难是什么？'},
+  ]},
+  {id:'friends',label:{en:'Friends',zh:'友情'},qs:[
+    {en:'Who was your best friend growing up?',zh:'你成长中最好的朋友是谁？'},{en:'Is there a friend you lost touch with?',zh:'有没有失去联系但想念的朋友？'},
+    {en:'What is the funniest thing you did with a friend?',zh:'和朋友做过最好笑的事？'},{en:'Who showed up during your hardest time?',zh:'最困难时谁陪在身边？'},
+    {en:'Has a friendship ever changed your life?',zh:'有没有一段友情改变了你的人生？'},{en:'What makes a good friend?',zh:'好朋友最重要的品质是什么？'},
+    {en:'Is there a trip with friends you will never forget?',zh:'和朋友的哪次旅行让你难忘？'},{en:'What is the longest friendship you have maintained?',zh:'你保持最久的友谊有多久？'},
+    {en:'Is there something a friend said that stuck with you?',zh:'有没有朋友说过的一句话让你一直记得？'},{en:'What is your favorite memory with friends?',zh:'和朋友最美好的记忆是什么？'},
+  ]},
+  {id:'personal',label:{en:'Personal',zh:'个人'},qs:[
+    {en:'What is the bravest thing you have ever done?',zh:'你做过最勇敢的事是什么？'},{en:'What was your first job like?',zh:'第一份工作是做什么的？'},
+    {en:'Is there a song that takes you back?',zh:'有没有一首歌让你想起从前？'},{en:'Who are you most grateful for?',zh:'你最想感谢的人是谁？'},
+    {en:'What are you most proud of?',zh:'你最骄傲的事是什么？'},{en:'What is the best advice you received?',zh:'你收到过最好的建议是什么？'},
+    {en:'If you could relive one day, which?',zh:'如果重新过一天,你选哪天？'},{en:'What does home mean to you?',zh:'对你来说"家"意味着什么？'},
+    {en:'What was a turning point in your life?',zh:'人生最大的转折点是什么？'},{en:'What would you tell your younger self?',zh:'你想对年轻时的自己说什么？'},
+    {en:'What is the most beautiful place you have been?',zh:'你去过最美的地方是哪？'},{en:'What do you want future generations to know?',zh:'你希望后人了解你的什么？'},
+  ]},
+];
+const SC=3; let shIdx={}; CATS.forEach(c=>shIdx[c.id]=0);
+function getVis(cid){const c=CATS.find(x=>x.id===cid);const s=shIdx[cid]*SC;const v=[];for(let i=0;i<SC;i++)v.push(c.qs[(s+i)%c.qs.length]);return{vis:v,start:s,total:c.qs.length};}
+function shuffle(cid){const c=CATS.find(x=>x.id===cid);shIdx[cid]=(shIdx[cid]+1)%Math.ceil(c.qs.length/SC);selQ=null;render();}
+
+// 时间线数据
+const TL=[
+  {era:{en:'1940s · Childhood',zh:'1940s · 童年'},items:[
+    {t:{en:'The river behind the house',zh:'房子后面那条河'},d:'c. 1947',x:{en:'"In summer we spent all day in the river catching fish…"',zh:'"夏天整天泡在河里摸鱼……"'},m:{en:'Voice 1m48s · Ch.1',zh:'语音 1:48 · 第一章'}},
+  ]},
+  {era:{en:'1960s · Leaving home',zh:'1960s · 离家'},items:[
+    {t:{en:'First time on a train',zh:'第一次坐火车'},d:'1962',x:{en:'"I clutched the two yuan sewn into my hem…"',zh:'"我攥着缝在衣角里的两块钱……"'},m:{en:'Voice 2m14s · Ch.3',zh:'语音 2:14 · 第三章'}},
+    {t:{en:'My first job',zh:'我的第一份工作'},d:'1965',x:{en:'"An apprentice at the machine works…"',zh:'"在机械厂当学徒……"'},m:{en:'Video 3m02s · Ch.3',zh:'视频 3:02 · 第三章'}},
+  ]},
+  {era:{en:'1968 · Marriage',zh:'1968 · 成家'},items:[
+    {t:{en:'Our wedding day',zh:'结婚那天'},d:'1968',x:{en:'"It drizzled. She borrowed a red padded jacket…"',zh:'"下着小雨,她借了一件红棉袄……"'},m:{en:'1 photo · Voice 4m06s · Ch.4',zh:'含1张照片 · 语音 4:06 · 第四章'}},
+  ]},
+];
+
+// ========== 渲染 ==========
+function render(){
+  $('portal').innerHTML='';
+  renderSidebar();
+  if(page==='dashboard') renderDash();
+  else if(page==='prompts') renderPrompts();
+  else if(page==='timeline') renderTimeline();
+  else if(page==='biography') renderBio();
+}
+function renderSidebar(){
+  const items=[
+    {k:'dashboard',l:{en:'Dashboard',zh:'主页'},ic:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'},
+    {k:'prompts',l:{en:'Prompts',zh:'引导问题'},ic:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'},
+    {k:'timeline',l:{en:'Timeline',zh:'时间线'},ic:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'},
+    {k:'biography',l:{en:'Biography',zh:'传记'},ic:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>'},
+  ];
+  const extra=[
+    {k:'privacy',l:{en:'Privacy',zh:'隐私'},ic:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'},
+    {k:'account',l:{en:'Account',zh:'账户'},ic:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'},
+  ];
+  $('sidebar').innerHTML=`
+    <div class="sb-logo"><span class="seal">忆</span><span class="nm">Trace<small>${L==='zh'?'追忆':'REMEMBER'}</small></span></div>
+    ${items.map(i=>`<div class="ni ${page===i.k?'on':''}" onclick="page='${i.k}';pStep=0;render()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${i.ic}</svg>${t(i.l)}</div>`).join('')}
+    <div class="sb-sep"></div>
+    ${extra.map(i=>`<div class="ni" style="opacity:.5;cursor:default"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${i.ic}</svg>${t(i.l)}</div>`).join('')}
+    <div class="sb-card"><span class="av">J</span><div class="meta"><b>${L==='zh'?'父亲 · 建国':'Dad · James'}</b><span>${L==='zh'?'82 岁 · 47 段故事':'Age 82 · 47 stories'}</span></div></div>`;
+}
+
+// ---- Dashboard ----
+function renderDash(){
+  $('main').innerHTML=`
+    <div class="mn-head"><div><h2>${L==='zh'?'早上好，小芳':'Good morning, Faye'}</h2><div class="sub">${L==='zh'?'建国这周讲述了 4 段新故事。':'James shared 4 new stories this week.'}</div></div><button class="btn btn-p" onclick="page='prompts';pStep=1;render()">${L==='zh'?'+ 创建问题':'+ New prompt'}</button></div>
+    <div class="stats" style="grid-template-columns:1fr 1fr">
+      <div class="st acc"><div class="ring"></div><div class="sl">${L==='zh'?'累计故事':'Stories'}</div><div class="sn">47</div><div class="sf">${L==='zh'?'本月 +11':'+11 this month'}</div></div>
+      <div class="st"><div class="sl">${L==='zh'?'连续讲述':'Streak'}</div><div class="sn">9 <small>${L==='zh'?'天':'days'}</small></div><div class="sf">${L==='zh'?'规律回忆有益健康':'Supports cognition'}</div></div>
+    </div>
+    <div class="sec-h"><h3>${L==='zh'?'收藏的记忆':'Collected memories'}</h3><button class="more">${L==='zh'?'查看全部 →':'View all →'}</button></div>
+    <div class="story-grid">
+      <div class="scard"><span class="sc-tag era">${L==='zh'?'1940s · 童年':'1940s · Childhood'}</span><div class="sc-title">${L==='zh'?'房子后面那条河':'The river behind the house'}</div><div class="sc-quote">${L==='zh'?'"夏天整天泡在河里摸鱼……"':'"We spent all day in the river catching fish…"'}</div><div class="sc-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>${L==='zh'?'语音 · 1:48':'Voice · 1m48s'}</div></div>
+      <div class="scard"><span class="sc-tag era">${L==='zh'?'1968 · 成家':'1968 · Marriage'}</span><div class="sc-title">${L==='zh'?'结婚那天':'Our wedding day'}</div><div class="sc-quote">${L==='zh'?'"下着小雨,她借了一件红棉袄……"':'"It drizzled. She borrowed a red padded jacket…"'}</div><div class="sc-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>${L==='zh'?'照片 + 语音 · 4:06':'Photo + Voice · 4m06s'}</div></div>
+      <div class="scard"><span class="sc-tag theme">${L==='zh'?'个人':'Personal'}</span><div class="sc-title">${L==='zh'?'第一份工作':'My first job'}</div><div class="sc-quote">${L==='zh'?'"在机械厂当学徒……"':'"An apprentice at the machine works…"'}</div><div class="sc-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>${L==='zh'?'视频 · 3:02':'Video · 3m02s'}</div></div>
+    </div>
+    <div class="card"><div class="sec-h" style="margin-bottom:4px"><h3>${L==='zh'?'最近的故事':'Recent stories'}</h3></div><div class="csub">${L==='zh'?'建国最近讲述的':'What James shared lately'}</div>
+      <div class="act-item"><div class="dot r"></div><div><div class="at"><b>${L==='zh'?'第一次离开家乡':'First time I left home'}</b></div><div class="ad">${L==='zh'?'今天 9:24':'Today 9:24'}</div><div class="tag voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/></svg>${L==='zh'?'语音 2:14':'Voice 2:14'}</div></div></div>
+      <div class="act-item"><div class="dot g"></div><div><div class="at"><b>${L==='zh'?'结婚那天':'Our wedding day'}</b></div><div class="ad">${L==='zh'?'昨天':'Yesterday'}</div><div class="tag photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>${L==='zh'?'新增照片':'Photo added'}</div></div></div>
+      <div class="act-item"><div class="dot r"></div><div><div class="at"><b>${L==='zh'?'第一份工作':'My first job'}</b></div><div class="ad">${L==='zh'?'2 天前':'2 days ago'}</div><div class="tag video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="23 7 16 12 23 17 23 7"/></svg>${L==='zh'?'视频 3:02':'Video 3:02'}</div></div></div>
+      <div class="act-item"><div class="dot t"></div><div><div class="at"><b>${L==='zh'?'第二章草稿':'Chapter 2 draft'}</b></div><div class="ad">${L==='zh'?'2 天前':'2 days ago'}</div><div class="tag ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>${L==='zh'?'AI 整理 · 待审阅':'AI draft · Review'}</div></div></div>
+    </div>`;
+}
+
+// ---- Prompts (多步骤) ----
+function renderPrompts(){
+  if(pStep===0) renderPEmpty();
+  else if(pStep===1){renderPEmpty();renderPModal();}
+  else if(pStep===2&&pMode==='photo') renderPPhoto();
+  else if(pStep===2&&pMode==='text') renderPCat();
+  else if(pStep===3) renderPShare();
+}
+function renderPEmpty(){
+  $('main').innerHTML=`<div class="empty-st"><div class="eico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="12" y1="8" x2="12" y2="14"/><line x1="9" y1="11" x2="15" y2="11"/></svg></div>
+    <h2>${L==='zh'?'还没有问题':'No prompts yet'}</h2><p>${L==='zh'?'创建一个引导问题,邀请对方讲述一段记忆。':'Create a prompt to invite someone to share a story.'}</p>
+    <button class="btn btn-p" onclick="pStep=1;render()" style="display:inline-flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>${L==='zh'?'创建问题':'Create a prompt'}</button></div>`;
+}
+function renderPModal(){
+  $('portal').innerHTML=`<div class="overlay" onclick="if(event.target===this){pStep=0;render();}"><div class="modal">
+    <h2>${L==='zh'?'选择类型':'Choose type'}</h2><div class="msub">${L==='zh'?'选择一种方式开始':'How would you like to start?'}</div>
+    <div class="oc" onclick="pMode='photo';pStep=2;render()"><div class="oico ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div><div><h3>${L==='zh'?'照片 + 问题':'Photo + question'}</h3><p>${L==='zh'?'上传一张照片,配上一个问题。':'Upload a photo with a question.'}</p></div></div>
+    <div class="oc" onclick="pMode='text';pStep=2;render()"><div class="oico tx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div><h3>${L==='zh'?'直接添加问题':'Add a question'}</h3><p>${L==='zh'?'按主题挑选或自己编写。':'Pick by theme or write your own.'}</p></div></div>
+    <button style="display:block;margin:6px auto 0;background:0;border:0;color:var(--ink-faint);font-size:.82rem;cursor:pointer" onclick="pStep=0;render()">${L==='zh'?'取消':'Cancel'}</button>
+  </div></div>`;
+}
+function renderPPhoto(){
+  const has=!!fileName;
+  $('main').innerHTML=`<button class="back-b" onclick="pMode=null;pStep=1;fileName=null;photoQ='';render()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>${L==='zh'?'返回':'Back'}</button>
+    <div style="margin-bottom:18px"><h2 style="font-family:'Noto Serif SC';font-size:1.25rem">${L==='zh'?'上传照片并写下问题':'Upload a photo & add your question'}</h2><p style="color:var(--ink-faint);font-size:.82rem">${L==='zh'?'选一张照片,围绕它提问。':'Pick a photo and write a question about it.'}</p></div>
+    <div class="upload-z ${has?'has':''}" onclick="document.getElementById('fi').click()"><input type="file" id="fi" accept="image/*" style="display:none" onchange="if(this.files[0]){fileName=this.files[0].name;render();}">
+    ${has?`<svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><h3>${L==='zh'?'已上传':'Uploaded'}</h3><div class="fn">${fileName}</div><p>${L==='zh'?'点击更换':'Click to change'}</p>`
+    :`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><h3>${L==='zh'?'点击上传':'Click to upload'}</h3><p>JPG, PNG</p>`}</div>
+    <textarea class="q-input" placeholder="${L==='zh'?'写下你的问题……':'Write your question…'}" oninput="photoQ=this.value">${photoQ}</textarea>
+    <div class="sa"><button class="btn btn-g" onclick="pMode=null;pStep=1;fileName=null;photoQ='';render()">${L==='zh'?'取消':'Cancel'}</button><button class="btn btn-p" onclick="if(photoQ.trim()){pStep=3;render()}" style="opacity:${photoQ.trim()?1:.4}">${L==='zh'?'下一步':'Next'}</button></div>`;
+}
+function renderPCat(){
+  const {vis,start,total}=getVis(selCat);
+  $('main').innerHTML=`<button class="back-b" onclick="pMode=null;pStep=1;selQ=null;customQ='';render()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>${L==='zh'?'返回':'Back'}</button>
+    <div style="margin-bottom:16px"><h2 style="font-family:'Noto Serif SC';font-size:1.25rem">${L==='zh'?'选择一个问题':'Choose a prompt'}</h2><p style="color:var(--ink-faint);font-size:.82rem">${L==='zh'?'按主题挑选,或自己写。':'Pick by theme, or write your own.'}</p></div>
+    <div class="cats">${CATS.map(c=>`<button class="cat-b ${c.id===selCat?'on':''}" onclick="selCat='${c.id}';selQ=null;render()">${t(c.label)}</button>`).join('')}</div>
+    <div class="ql">${vis.map((q,i)=>{const gi=(start+i)%total;const s=selQ===selCat+'-'+gi;return`<div class="qo ${s?'sel':''}" onclick="selQ='${selCat}-${gi}';customQ='';render()"><div class="rd"></div><div class="qt">${t(q)}</div></div>`;}).join('')}</div>
+    <div style="text-align:center;margin-top:12px"><button class="btn btn-s" onclick="shuffle('${selCat}')" style="display:inline-flex;align-items:center;gap:6px;font-size:.82rem;padding:8px 16px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>${L==='zh'?'换一批':'More'}</button></div>
+    <textarea class="q-input" style="min-height:60px;margin-top:12px" placeholder="${L==='zh'?'或者自己写……':'Or write your own…'}" oninput="customQ=this.value;if(this.value.trim())selQ=null;render()" onfocus="selQ=null;render()">${customQ}</textarea>
+    <div class="sa"><button class="btn btn-g" onclick="pMode=null;pStep=1;selQ=null;customQ='';render()">${L==='zh'?'取消':'Cancel'}</button><button class="btn btn-p" onclick="if(getSelTxt()){pStep=3;render()}" style="opacity:${getSelTxt()?1:.4}">${L==='zh'?'下一步':'Next'}</button></div>`;
+}
+function getSelTxt(){if(customQ.trim())return customQ;if(!selQ)return'';const[ci,qi]=selQ.split('-');return t(CATS.find(c=>c.id===ci).qs[+qi]);}
+function getFinalQ(){return pMode==='photo'?photoQ:getSelTxt();}
+function renderPShare(){
+  const q=getFinalQ(),lnk='trace.family/s/a3Kx9m';
+  $('main').innerHTML=`<button class="back-b" onclick="pStep=2;isSched=false;isCopy=false;render()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>${L==='zh'?'返回':'Back'}</button>
+    <div class="succ"><div class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></div><h2>${L==='zh'?'准备好了！':'Ready!'}</h2><p>${L==='zh'?'复制链接分享,点开即可讲述。或定时短信发送。':'Copy the link to share. Or schedule SMS delivery.'}</p></div>
+    <div class="link-box"><div class="lt">${lnk}</div><button class="cp ${isCopy?'ok':''}" onclick="isCopy=true;render();setTimeout(()=>{isCopy=false;render()},2000)">${isCopy?(L==='zh'?'已复制 ✓':'Copied ✓'):(L==='zh'?'复制':'Copy')}</button></div>
+    <div class="sched"><h3>${L==='zh'?'定时发送':'Schedule'}</h3><div class="ssub">${L==='zh'?'设定日期和手机号,届时自动短信发送。':'Set a date and number for automatic SMS.'}</div>
+      <div class="sched-row"><div class="field"><label>${L==='zh'?'日期':'Date'}</label><input type="date" value="${schedD}" onchange="schedD=this.value"></div>
+      <div class="field"><label>${L==='zh'?'手机号':'Phone'}</label><input type="tel" placeholder="${L==='zh'?'+86 ...':'+1 ...'}" value="${schedP}" oninput="schedP=this.value"></div>
+      <button class="btn btn-p" style="background:var(--teal);box-shadow:0 3px 8px rgba(31,111,107,.3)" onclick="if(schedD&&schedP.trim()){isSched=true;render()}">${L==='zh'?'设定':'Set'}</button></div>
+      ${isSched?`<div class="sched-ok"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>${L==='zh'?'已设定：'+schedD+' 发送至 '+schedP:'Scheduled: '+schedD+' to '+schedP}</div>`:''}</div>
+    <div class="preview-c"><h3>${L==='zh'?'预览':'Preview'}</h3><div class="preview-mini">${pMode==='photo'&&fileName?'<div style="background:linear-gradient(160deg,#d8c4a4,#b89e7c);height:100px;border-radius:7px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.6);font-size:.78rem">'+fileName+'</div>':''}${q}</div></div>
+    <div class="sa" style="margin-top:16px"><button class="btn btn-p" onclick="pStep=0;pMode=null;selQ=null;customQ='';photoQ='';fileName=null;schedD='';schedP='';isSched=false;isCopy=false;render()">${L==='zh'?'完成':'Done'}</button></div>`;
+}
+
+// ---- Timeline ----
+function renderTimeline(){
+  $('main').innerHTML=`<div class="mn-head"><div><h2>${L==='zh'?'一生的时间线':'A life in stories'}</h2><div class="sub">${L==='zh'?'47 段口述,按年代自动梳理。':'47 recordings sorted by era.'}</div></div><button class="btn btn-s">${L==='zh'?'按主题查看':'By theme'}</button></div>
+    <div class="tl">${TL.map(e=>`
+      <div class="tl-era">${t(e.era)}</div>
+      <div class="tl-track">${e.items.map(i=>`<div class="tl-card"><div class="tlh"><span class="tlt">${t(i.t)}</span><span class="tld">${i.d}</span></div><div class="tlx">${t(i.x)}</div><div class="tlf">${t(i.m)}</div></div>`).join('')}</div>
+    `).join('')}</div>`;
+}
+
+// ---- Biography ----
+function renderBio(){
+  $('main').innerHTML=`<div class="mn-head"><div><h2>${L==='zh'?'第三章 · 初入社会':'Ch.3 · Into the World'}</h2><div class="sub">${L==='zh'?'AI 将口述润色成传记体。左侧编辑,右侧预览成书。':'AI turns recordings into prose. Edit left, preview right.'}</div></div><button class="btn btn-s">${L==='zh'?'导出 / 打印':'Export / Print'}</button></div>
+    <div class="bio-g">
+      <div class="bio-p"><div class="bio-tb"><span class="pill on">${L==='zh'?'AI 润色':'AI prose'}</span><span class="pill">${L==='zh'?'原始口述':'Transcript'}</span><span style="margin-left:auto">${L==='zh'?'可编辑':'Editable'}</span></div>
+        <div class="bio-bd"><div class="bio-tag src">${L==='zh'?'◦ 来自 1962 年的口述':'◦ FROM 1962 RECORDING'}</div>
+        <div class="bio-src">${L==='zh'?'"那年我十八岁,第一次坐火车去省城。车厢里挤满了人,我攥着母亲缝在衣角里的两块钱……"':'"I was eighteen, on a train to the city for the first time. The carriage was packed, and I clutched the two yuan my mother had sewn into my hem…"'}</div>
+        <div class="bio-tag ai">${L==='zh'?'✦ AI 润色':'✦ AI REWRITE'}</div>
+        <div class="bio-edit" style="min-height:120px">${L==='zh'?'一九六二年的春天,十八岁的建国第一次离开了生养他的村庄。火车站台上人头攒动,蒸汽与离别的话语混在一起。他攥紧衣角——母亲在那里缝进了两块钱,那是全家几个月的积蓄,也是一个少年走向未知世界全部的底气。':'In the spring of 1962, at eighteen, James left the village that raised him for the first time. The platform swarmed with people; steam mingled with words of parting. He gripped his hem — there his mother had sewn two yuan, the family\'s savings of several months, and all the courage a boy carried into an unknown world.'}</div></div></div>
+      <div class="bio-p"><div class="bio-tb"><span>${L==='zh'?'成书预览':'Book preview'}</span><span class="pill" style="margin-left:auto">${L==='zh'?'精装':'Hardcover'}</span></div>
+        <div class="bio-bd" style="padding:14px"><div class="book"><div class="cno">${L==='zh'?'第 三 章':'CHAPTER III'}</div><div class="ctt">${L==='zh'?'初入社会':'Into the World'}</div><div class="corn">❦</div>
+        <p>${L==='zh'?'一九六二年的春天,十八岁的建国第一次离开了生养他的村庄。火车站台上人头攒动,蒸汽与离别的话语混在一起。':'In the spring of 1962, at eighteen, James left the village that raised him for the first time. The platform swarmed with people; steam mingled with words of parting.'}</p>
+        <p>${L==='zh'?'他攥紧衣角——母亲在那里缝进了两块钱,那是全家几个月的积蓄,也是一个少年走向未知世界全部的底气。':'He gripped his hem — there his mother had sewn two yuan, the family\'s savings of several months, and all the courage a boy carried into an unknown world.'}</p>
+        <div class="pg">— 41 —</div></div></div></div>
+    </div>
+    <div class="lock-n"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>${L==='zh'?'定稿权归建国本人。这是「记忆数据信托」的一部分。':'Publishing rights stay with James. Part of the Memory Data Trust.'}</div>`;
+}
+
+// ========== 语言切换 ==========
+document.querySelectorAll('.lang-toggle button').forEach(b=>b.onclick=()=>{L=b.dataset.lang;document.querySelectorAll('.lang-toggle button').forEach(x=>x.classList.toggle('active',x.dataset.lang===L));document.documentElement.lang=L;render();});
+
+render();
+</script>
+</body>
+</html>
