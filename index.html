@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trace · 追忆 — Prototypes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#739072;--green-deep:#566b55;
+  --banana:#fae199;--cloud:#f0eee9;--cloud-card:#faf9f5;
+  --teal:#1f6f6b;--lava:#c0492f;--cocoa:#4a3b30;
+  --ink:#4a3b30;--ink-soft:#6b5e50;--ink-faint:#9d9384;
+  --line:#ddd6c4;--shadow:rgba(70,80,65,.16);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 15% 12%, rgba(250,225,153,.32), transparent 48%),
+    radial-gradient(circle at 88% 88%, rgba(115,144,114,.2), transparent 44%),
+    var(--cloud);
+  font-family:'Noto Sans SC',sans-serif;
+  color:var(--ink);
+  padding:48px 20px 64px;
+}
+.wrap{max-width:720px;margin:0 auto;}
+header{text-align:center;margin-bottom:40px;}
+.seal{
+  width:52px;height:52px;border-radius:12px;
+  background:var(--green);color:var(--cloud-card);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:'Noto Serif SC',serif;font-size:1.4rem;
+  box-shadow:0 4px 14px rgba(115,144,114,.35);
+  margin-bottom:16px;
+}
+h1{font-family:'Noto Serif SC',serif;font-size:1.75rem;font-weight:600;letter-spacing:.06em;}
+h1 .en{color:var(--lava);font-style:italic;}
+.sub{margin-top:10px;color:var(--ink-soft);font-size:.92rem;line-height:1.7;}
+.cards{display:flex;flex-direction:column;gap:14px;}
+.card{
+  display:block;text-decoration:none;color:inherit;
+  background:var(--cloud-card);border:1px solid var(--line);
+  border-radius:14px;padding:20px 22px;
+  transition:.15s;box-shadow:0 2px 8px rgba(70,80,65,.06);
+}
+.card:hover{border-color:var(--green);box-shadow:0 6px 20px var(--shadow);transform:translateY(-1px);}
+.card h2{font-family:'Noto Serif SC',serif;font-size:1.1rem;margin-bottom:6px;}
+.card p{font-size:.84rem;color:var(--ink-soft);line-height:1.55;}
+.tag{
+  display:inline-block;margin-top:10px;
+  font-size:.68rem;font-weight:600;letter-spacing:.06em;
+  padding:3px 10px;border-radius:5px;
+}
+.tag.mobile{background:rgba(192,73,47,.08);color:var(--lava);}
+.tag.elder{background:rgba(31,111,107,.1);color:var(--teal);}
+.tag.desk{background:rgba(115,144,114,.12);color:var(--green-deep);}
+footer{margin-top:36px;text-align:center;font-size:.78rem;color:var(--ink-faint);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="seal">忆</div>
+    <h1>Trace <span class="en">追忆</span></h1>
+    <p class="sub">交互原型集合 — 选择下方入口体验不同端</p>
+  </header>
+  <div class="cards">
+    <a class="card" href="/mobile">
+      <h2>Mobile App · 移动端</h2>
+      <p>手机壳原型：主页、问题创建、时间线、传记预览，底部 Tab 导航。</p>
+      <span class="tag mobile">App Prototype</span>
+    </a>
+    <a class="card" href="/storyteller">
+      <h2>Storyteller · 长辈讲述端</h2>
+      <p>完整讲述流程：语音/视频录制、暂停继续、回听确认、可见范围设置。</p>
+      <span class="tag elder">Elder Flow</span>
+    </a>
+    <a class="card" href="/workspace">
+      <h2>Family Workspace · 家人工作台</h2>
+      <p>桌面端工作台：Dashboard、引导问题、时间线、AI 传记编辑与成书预览。</p>
+      <span class="tag desk">Desktop Workspace</span>
+    </a>
+  </div>
+  <footer>Trace · Memory Prototypes</footer>
+</div>
+</body>
+</html>
