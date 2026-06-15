@@ -278,7 +278,7 @@ function renderSidebar(){
     {k:'account',l:{en:'Account',zh:'账户'},ic:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'},
   ];
   $('sidebar').innerHTML=`
-    <div class="sb-logo"><span class="seal">忆</span><span class="nm">Trace<small>${L==='zh'?'追忆':'REMEMBER'}</small></span></div>
+    <div class="sb-logo"><span class="seal">追</span><span class="nm">Trace<small>${L==='zh'?'追忆':'REMEMBER'}</small></span></div>
     ${items.map(i=>`<div class="ni ${page===i.k?'on':''}" onclick="page='${i.k}';pStep=0;render()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${i.ic}</svg>${t(i.l)}</div>`).join('')}
     <div class="sb-sep"></div>
     ${extra.map(i=>`<div class="ni" style="opacity:.5;cursor:default"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${i.ic}</svg>${t(i.l)}</div>`).join('')}

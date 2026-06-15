@@ -54,9 +54,9 @@
     font-size:.72rem;color:var(--ink-faint);font-weight:500;letter-spacing:.05em;}
   .brand{display:flex;align-items:center;gap:7px;font-family:'Noto Serif SC',serif;
     font-size:.84rem;color:var(--ink-soft);letter-spacing:.1em;}
-  .brand .seal{width:20px;height:20px;border-radius:5px;background:var(--accent);color:#faf9f5;
+  .brand .seal{width:20px;height:20px;border-radius:5px;background:var(--green);color:#faf9f5;
     font-size:.62rem;display:flex;align-items:center;justify-content:center;
-    font-family:'Noto Serif SC',serif;box-shadow:0 2px 5px rgba(150,67,31,.4);}
+    font-family:'Noto Serif SC',serif;box-shadow:0 2px 5px rgba(115,144,114,.4);}
 
   /* 内容区 */
   .content{flex:1;padding:16px 26px 0;display:flex;flex-direction:column;overflow-y:auto;}
@@ -81,14 +81,6 @@
   .qcard.compact .question{font-size:1.14rem;line-height:1.45;}
 
   /* 进度（point 7：更直白） */
-  .progress{margin-top:18px;display:flex;flex-direction:column;gap:8px;}
-  .progress .ptxt{font-size:.84rem;color:var(--ink-soft);}
-  .progress .ptxt b{color:var(--accent);font-weight:700;font-family:'Noto Serif SC',serif;}
-  .seg-row{display:flex;gap:7px;}
-  .seg{flex:1;height:10px;border-radius:6px;background:var(--line);display:flex;align-items:center;justify-content:center;}
-  .seg.done{background:var(--sage);}
-  .seg.cur{background:var(--accent);box-shadow:0 0 0 3px rgba(192,73,47,.18);}
-  .seg .ck{color:#faf9f5;font-size:.6rem;line-height:1;}
 
   .spacer{flex:1;min-height:14px;}
 
@@ -234,7 +226,7 @@
     font-family:'Noto Serif SC',serif;user-select:none;}
   .lang-toggle button{border:none;background:transparent;cursor:pointer;padding:6px 16px;border-radius:18px;
     font-size:.86rem;color:var(--ink-faint);font-family:inherit;letter-spacing:.04em;transition:.2s;}
-  .lang-toggle button.active{background:var(--accent);color:#faf9f5;box-shadow:0 2px 6px rgba(150,67,31,.35);}
+  .lang-toggle button.active{background:var(--green);color:#faf9f5;box-shadow:0 2px 6px rgba(115,144,114,.35);}
 
   .footnote{max-width:600px;text-align:center;color:var(--ink-faint);font-size:.8rem;line-height:1.7;margin-top:14px;}
   .footnote b{color:var(--ink-soft);}
@@ -316,18 +308,6 @@ function captureRow(){
   </div>`;
 }
 
-function progressBlock(){
-  const segs=QS.map((_,i)=>{
-    if(i<qIndex) return `<div class="seg done"><span class="ck">✓</span></div>`;
-    if(i===qIndex) return `<div class="seg cur"></div>`;
-    return `<div class="seg"></div>`;
-  }).join('');
-  const left=QS.length-qIndex-1;
-  const txt = left>0
-    ? t(`This is story <b>${qIndex+1}</b> — <b>${left}</b> more to go`,`这是第 <b>${qIndex+1}</b> 个，还有 <b>${left}</b> 个想听`)
-    : t(`This is the last story for today`,`这是今天最后一个故事`);
-  return `<div class="progress"><div class="ptxt">${txt}</div><div class="seg-row">${segs}</div></div>`;
-}
 
 function tabbar(){
   return `<div class="tabbar">
@@ -338,7 +318,7 @@ function tabbar(){
 }
 
 function statusbar(time){
-  return `<div class="statusbar"><span>${time}</span><div class="brand"><span class="seal">T</span>Trace</div><span>● ● ●</span></div>`;
+  return `<div class="statusbar"><span>${time}</span><div class="brand"><span class="seal">追</span>Trace</div><span>● ● ●</span></div>`;
 }
 
 // ===== 屏：今日问题 =====
@@ -364,7 +344,7 @@ function viewToday(){
         <div class="question">${t(Q.q.en,Q.q.zh)}</div></div>`;
   }
   $('shell').innerHTML=statusbar('9:24')+
-    `<div class="content"><div class="spacer"></div>${card}${progressBlock()}<div class="spacer"></div>${captureRow()}</div>`+
+    `<div class="content"><div class="spacer"></div>${card}<div class="spacer"></div>${captureRow()}</div>`+
     tabbar();
 }
 
